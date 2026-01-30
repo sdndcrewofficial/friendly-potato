@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hillary Eland | GD STUDIOS Founder</title>
+  <meta name="description" content="Hillary Eland — Child Genius Developer, Author, Founder of GD STUDIOS. Projects, games, books, educational content, and the Enlightenment Generator." />
+  <meta name="theme-color" content="#000000">
+
+  <!-- Fav icon (SVG data URL for quick single-file demo) -->
+  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect rx="20" width="100" height="100" fill="%23000000"/><text x="50" y="58" font-size="44" text-anchor="middle" font-family="Arial" fill="%23ffffff">H</text></svg>'>
+
+  <!-- Tailwind (CDN) + GSAP + p5 + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    /* Custom theme tokens */
+    :root{
+      --bg: #000;
+      --muted: #9aa4b2;
+      --accent: #00e0c6;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    html,body { height:100%; background: radial-gradient(1200px 400px at 10% 10%, rgba(34,34,40,0.25), transparent), #000; color:#fff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* Glass nav */
+    .glass-nav {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Hero styling */
+    .hero-title { letter-spacing: -0.03em; line-height: 0.88; font-weight: 800; }
+    .hero-sub { color: var(--muted); max-width: 70ch; }
+
+    /* card effect */
+    .card-glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+      border-radius: 1rem;
+    }
+
+    /* subtle image zoom */
+    .img-zoom img { transition: transform 0.8s cubic-bezier(.2,.9,.2,1); }
+    .img-zoom:hover img { transform: scale(1.06); }
+
+    /* cookie banner animation helpers */
+    .cookie-hidden { transform: translateY(40px); opacity:0; pointer-events:none; }
+    .cookie-visible { transform: translateY(0); opacity:1; pointer-events:auto; }
+
+    /* custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height:8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 999px; }
+
+    /* small responsive tweaks */
+    @media (min-width: 1280px) {
+      .hero-title { font-size: clamp(4rem, 9vw, 9.5rem); }
+    }
+    @media (max-width: 1279px) {
+      .hero-title { font-size: clamp(3rem, 12vw, 6.5rem); }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Cookie Banner -->
+  <div id="cookie-banner" class="fixed left-6 right-6 bottom-8 z-50 p-5 rounded-3xl glass-nav cookie-hidden transition-all duration-500">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="text-sm text-gray-200/80">GD STUDIOS uses cookies to optimize simulations and personalize experiences. <a href="#privacy" class="underline">Privacy Policy</a></div>
+      <div class="flex gap-3 items-center">
+        <button id="cookie-accept" class="px-6 py-2 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition">Accept All</button>
+        <button id="cookie-manage" class="px-4 py-2 rounded-full border border-white/10 text-sm">Manage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-7xl glass-nav px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-700 flex items-center justify-center font-bold text-black">HE</div>
+      <div class="hidden sm:block">
+        <div class="text-xs uppercase tracking-widest opacity-60">GD STUDIOS</div>
+        <div class="text-sm font-semibold">Hillary Eland</div>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex gap-8 text-sm uppercase tracking-wider opacity-70">
+      <a href="#about" class="hover:opacity-100 transition">Identity</a>
+      <a href="#creations" class="hover:opacity-100 transition">Creations</a>
+      <a href="#books" class="hover:opacity-100 transition">Library</a>
+      <a href="#edu" class="hover:opacity-100 transition">Education</a>
+      <a href="#contact" class="hover:opacity-100 transition">Contact</a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="https://github.com/sdndcrewofficial" target="_blank" class="text-gray-300 hover:text-white"><i class="fab fa-github fa-lg"></i></a>
+      <button onclick="toggleModal('auth-modal')" class="px-4 py-2 rounded-full border border-white/10 hover:bg-white/5 text-sm font-semibold">Login</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="h-screen relative flex items-center justify-center text-center overflow-hidden">
+    <!-- p5 canvas mounts here -->
+    <div id="enlight-canvas" class="absolute inset-0 -z-10"></div>
+
+    <div class="z-10 px-6 max-w-5xl">
+      <h1 id="hero-main" class="hero-title text-white drop-shadow-xl">HILLARY ELAND</h1>
+      <p id="hero-sub" class="hero-sub mt-6 text-lg md:text-2xl mx-auto">Child Genius Developer. Author. Founder of GD STUDIOS. Building educational AI, secure comms, robot control systems, and creative simulations.</p>
+
+      <div class="mt-10 flex justify-center gap-6">
+        <a href="#creations" class="px-8 py-4 rounded-full bg-white text-black font-bold shadow-lg hover:scale-105 transform transition">Creations</a>
+        <a href="#contact" class="px-8 py-4 rounded-full border border-white/20 font-bold hover:bg-white/5 transition">Connect</a>
+      </div>
+
+      <div class="mt-8 text-sm text-gray-300 opacity-80">Winner POTRAZ 2025 · CEO Junior Council Insiza · Prefect at Amazon Christian Academy</div>
+    </div>
+  </header>
+
+  <main class="space-y-24">
+
+    <!-- ABOUT -->
+    <section id="about" class="px-6 max-w-7xl mx-auto -mt-24">
+      <div class="bg-white/5 p-8 rounded-3xl card-glass grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-gray-300/60">The Origin</div>
+          <h2 class="text-4xl md:text-5xl font-extrabold mt-4">14 Years. Infinite Curiosity.</h2>
+          <p class="mt-4 text-gray-300 leading-relaxed">At 14, Hillary Eland is a child genius developer, author of three books, and the founder of GD STUDIOS. Combining strong academics with creative exploration, Hillary builds solutions in AI, secure communications, robotics, and education.</p>
+
+          <div class="grid grid-cols-2 gap-6 mt-8">
+            <div>
+              <div class="text-3xl font-bold">3</div>
+              <div class="text-sm text-gray-300/60">Books Authored</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold">2025</div>
+              <div class="text-sm text-gray-300/60">POTRAZ Winner</div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex gap-3">
+            <a href="#projects" class="px-5 py-2 rounded-full bg-white text-black font-semibold">View Projects</a>
+            <a href="#enlight" class="px-4 py-2 rounded-full border border-white/10">Try Generator</a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden img-zoom">
+          <img src="images/sahannah boi.jpg" alt="Hillary Eland" class="w-full h-[420px] object-cover grayscale hover:grayscale-0" onerror="this.style.filter='grayscale(0.6)';this.style.background='linear-gradient(180deg,#081024,#021428)';this.style.minHeight='420px'">
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATIONS / PROJECTS -->
+    <section id="creations" class="px-6 max-w-7xl mx-auto">
+      <h3 class="text-3xl font-bold text-center">Engineered Innovations</h3>
+      <p class="text-center text-sm text-gray-300/60 mt-2">Interactive demos, research projects, and tools that showcase a blend of engineering and imagination.</p>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- QuantumLearn -->
+        <article class="card-glass overflow-hidden rounded-2xl img-zoom">
+          <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+            <img src="images/aca logo.jpg" alt="QuantumLearn" class="w-full h-full object-cover opacity-90" onerror="this.style.background='#081226';this.style.minHeight='180px'">
+          </div>
+          <div class="p-6">
+            <h4 class="text-xl font-bold">QuantumLearn AI</h4>
+            <p class="text-sm text-gray-300/60 mt-2">Adaptive ML platform that personalizes educational content based on learner behavior.</p>
+            <div class="mt-4 flex items-center justify-between">
+              <a href="#" class="text-sm font-semibold text-cyan-300">Live Demo →</a>
+              <span class="text-xs text-gray-400">React • TensorFlow • PostgreSQL</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CipherComm -->
+        <article class="card-glass overflow-hidden rounded-2xl img-zoom">
+          <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+            <img src="images/potraz-logo-large.png" alt="CipherComm" class="w-full h-full object-cover opacity-90" onerror="this.style.background='#081226';this.style.minHeight='180px'">
+          </div>
+          <div class="p-6">
+            <h4 class="text-xl font-bold">CipherComm</h4>
+            <p class="text-sm text-gray-300/60 mt-2">Secure end-to-end encrypted messaging demo emphasizing privacy and cryptography fundamentals.</p>
+            <div class="mt-4 flex items-center justify-between">
+              <a href="#" class="text-sm font-semibold text-cyan-300">Source →</a>
+              <span class="text-xs text-gray-400">C++ • Node.js • AES-256</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- AetherBot / Games -->
+        <article class="card-glass overflow-hidden rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h4 class="text-2xl font-bold mb-2">AetherBot Simulator</h4>
+            <p class="text-sm text-gray-300/60">Remote control & telemetry interface for a miniature autonomous robot. Includes live sensor charts and control inputs.</p>
+          </div>
+          <div class="mt-6">
+            <button class="w-full bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 px-4 py-3 rounded-xl font-semibold hover:bg-cyan-400/6">Launch Simulator</button>
+          </div>
+        </article>
+
+        <!-- more placeholders -->
+        <article class="card-glass overflow-hidden rounded-2xl img-zoom">
+          <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+            <img src="images/myself potraz.jpg" alt="QuantumFlow" class="w-full h-full object-cover opacity-90" onerror="this.style.background='#081226';this.style.minHeight='180px'">
+          </div>
+          <div class="p-6">
+            <h4 class="text-xl font-bold">QuantumFlow (WIP)</h4>
+            <p class="text-sm text-gray-300/60 mt-2">Research project to simulate quantum algorithms at scale.</p>
+            <div class="mt-4 flex items-center justify-between">
+              <a href="#" class="text-sm font-semibold text-cyan-300">Research Repo →</a>
+              <span class="text-xs text-gray-400">Python • Qiskit</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card-glass overflow-hidden rounded-2xl img-zoom">
+          <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+            <img src="images/potraz-logo-large.png" alt="Enlightenment" class="w-full h-full object-cover opacity-90" onerror="this.style.background='#081226';this.style.minHeight='180px'">
+          </div>
+          <div class="p-6">
+            <h4 class="text-xl font-bold">Enlightenment Generator</h4>
+            <p class="text-sm text-gray-300/60 mt-2">Interactive canvas experience that visualizes idea formation and combination.</p>
+            <div class="mt-4 flex items-center justify-between">
+              <a href="#enlight" class="text-sm font-semibold text-cyan-300">Open →</a>
+              <span class="text-xs text-gray-400">Canvas • p5</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card-glass overflow-hidden rounded-2xl img-zoom">
+          <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+            <img src="images/aca logo.jpg" alt="Games" class="w-full h-full object-cover opacity-90" onerror="this.style.background='#081226';this.style.minHeight='180px'">
+          </div>
+          <div class="p-6">
+            <h4 class="text-xl font-bold">Games & Experiments</h4>
+            <p class="text-sm text-gray-300/60 mt-2">Mini-games, logic puzzles, and interactive learning experiences built for browsers.</p>
+            <div class="mt-4 flex items-center justify-between">
+              <a href="#games" class="text-sm font-semibold text-cyan-300">Play →</a>
+              <span class="text-xs text-gray-400">Unity/Godot • Web</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BOOKS -->
+    <section id="books" class="px-6 max-w-7xl mx-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-3xl font-bold">The Library</h3>
+        <div class="text-sm text-gray-300/60">Author of three books — bridging tech, leadership and community.</div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="card-glass p-6 text-center">
+          <div class="h-80 w-52 bg-gradient-to-br from-slate-800 to-slate-900 mx-auto rounded-lg shadow-lg mb-6"></div>
+          <h4 class="font-bold text-lg">Divine Path to Success</h4>
+          <p class="text-sm text-gray-300/60 mt-2">Inspiration and practical steps for young innovators.</p>
+        </div>
+        <div class="card-glass p-6 text-center">
+          <div class="h-80 w-52 bg-gradient-to-br from-slate-800 to-slate-900 mx-auto rounded-lg shadow-lg mb-6"></div>
+          <h4 class="font-bold text-lg">A Community Transformed</h4>
+          <p class="text-sm text-gray-300/60 mt-2">Stories and case studies of youth leadership and impact.</p>
+        </div>
+        <div class="card-glass p-6 text-center">
+          <div class="h-80 w-52 bg-gradient-to-br from-slate-800 to-slate-900 mx-auto rounded-lg shadow-lg mb-6"></div>
+          <h4 class="font-bold text-lg">You Were Never Born Doing Drugs</h4>
+          <p class="text-sm text-gray-300/60 mt-2">A youth-focused prevention & empowerment workbook.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENLIGHTENMENT (full interactive) -->
+    <section id="enlight" class="px-6 max-w-7xl mx-auto">
+      <h3 class="text-3xl font-bold text-center">Enlightenment Generator</h3>
+      <p class="text-center text-sm text-gray-300/60 mt-2">Click the canvas to spawn idea nodes that attract, repel and merge into larger solutions.</p>
+
+      <div class="mt-8 card-glass rounded-2xl overflow-hidden">
+        <div class="p-6">
+          <div id="enlight-wrapper" class="relative h-[520px] rounded-lg overflow-hidden bg-black/50">
+            <!-- p5 canvas auto-inserts into #enlight-wrapper -->
+            <div id="enlight-controls" class="absolute z-20 top-5 left-5 flex gap-3">
+              <button id="enlight-clear" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm">Clear</button>
+              <button id="enlight-random" class="px-4 py-2 rounded-full bg-cyan-500/20 text-cyan-300 text-sm">Randomize</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="edu" class="px-6 max-w-7xl mx-auto">
+      <h3 class="text-3xl font-bold text-center">Educational Content</h3>
+      <p class="text-center text-sm text-gray-300/60 mt-2">Micro-courses, labs and hands-on guides.</p>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card-glass p-6">
+          <h4 class="font-bold">Intro to Python</h4>
+          <p class="text-sm text-gray-300/60 mt-2">Variables, control flow, data structures and mini-projects.</p>
+        </div>
+        <div class="card-glass p-6">
+          <h4 class="font-bold">Game Dev Starter</h4>
+          <p class="text-sm text-gray-300/60 mt-2">Godot/Unity basics: sprites, physics and gameplay loops.</p>
+        </div>
+        <div class="card-glass p-6">
+          <h4 class="font-bold">Cryptography Primer</h4>
+          <p class="text-sm text-gray-300/60 mt-2">Practical introductions to encryption and secure messaging.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / FOOTER -->
+    <footer id="contact" class="px-6 max-w-7xl mx-auto py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div>
+          <h3 class="text-5xl font-extrabold">Let's build <span class="text-gray-300/60">the future.</span></h3>
+          <div class="mt-8 space-y-6">
+            <div class="flex items-center gap-6">
+              <a href="https://www.tiktok.com/@hillaryeland" target="_blank" class="text-3xl opacity-80 hover:opacity-100"><i class="fa-brands fa-tiktok"></i></a>
+              <a href="https://github.com/sdndcrewofficial" target="_blank" class="text-3xl opacity-80 hover:opacity-100"><i class="fa-brands fa-github"></i></a>
+              <a href="https://www.linkedin.com/in/hillary-eland-child-genius" target="_blank" class="text-3xl opacity-80 hover:opacity-100"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+            <div class="text-sm text-gray-300/70">hillaryeland@gmail.com</div>
+            <div class="text-sm text-gray-400/60">CEO, GD STUDIOS · Prefect, Amazon Christian Academy</div>
+          </div>
+        </div>
+
+        <form id="contactForm" class="space-y-4 bg-white/5 p-6 rounded-2xl card-glass">
+          <input name="name" required placeholder="Your name" class="w-full bg-transparent border-b border-white/10 py-3 outline-none text-sm" />
+          <input name="email" type="email" required placeholder="Email address" class="w-full bg-transparent border-b border-white/10 py-3 outline-none text-sm" />
+          <textarea name="message" rows="4" required placeholder="Project vision / message" class="w-full bg-transparent border-b border-white/10 py-3 outline-none text-sm"></textarea>
+          <div class="flex gap-3">
+            <button type="submit" class="px-6 py-3 rounded-full bg-cyan-400 text-black font-bold">Transmit Message</button>
+            <button type="reset" class="px-6 py-3 rounded-full border border-white/10">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="mt-12 border-t border-white/6 pt-6 text-xs text-gray-400 flex items-center justify-between">
+        <div>© 2026 Hillary Eland. All rights reserved.</div>
+        <div class="flex gap-8">
+          <a href="#privacy" class="hover:underline">Privacy Policy</a>
+          <a href="#terms" class="hover:underline">Terms</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-6">
+    <div class="bg-zinc-900 p-8 rounded-3xl w-full max-w-md card-glass">
+      <h3 class="text-2xl font-bold mb-4">Access GD Cloud</h3>
+      <button id="googleSignInBtn" class="w-full bg-white text-black py-3 rounded-lg font-semibold flex items-center justify-center gap-3 mb-4">
+        <i class="fa-brands fa-google"></i> Continue with Google
+      </button>
+
+      <form id="emailAuthForm" class="space-y-3">
+        <input id="authEmail" type="email" placeholder="Email" required class="w-full bg-transparent border-b border-white/10 py-3 outline-none" />
+        <input id="authPassword" type="password" placeholder="Password (min 6)" minlength="6" required class="w-full bg-transparent border-b border-white/10 py-3 outline-none" />
+        <div class="flex gap-3">
+          <button type="submit" class="flex-1 bg-cyan-400 text-black py-3 rounded-lg font-bold">Sign in / Sign up</button>
+          <button type="button" id="signOutBtn" class="flex-0 px-4 py-3 rounded-lg border border-white/10">Sign out</button>
+        </div>
+      </form>
+
+      <div class="mt-4 text-sm text-gray-300/60" id="authStatus"></div>
+
+      <div class="mt-6 text-center">
+        <button onclick="toggleModal('auth-modal')" class="text-xs opacity-60 uppercase tracking-widest">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page minimal Privacy & Terms -->
+  <div id="privacy" class="hidden">
+    <!-- (kept in-page earlier sections and footer links) -->
+  </div>
+
+  <!-- Firebase (compat SDKs for simplicity) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script>
+  /* ============ Initialization & UX ============ */
+
+  // small helpers
+  function toggleModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('hidden');
+  }
+
+  // cookie banner show/hide
+  document.addEventListener('DOMContentLoaded', () => {
+    const cb = document.getElementById('cookie-banner');
+    if (!localStorage.getItem('cookiesAccepted')) {
+      setTimeout(() => cb.classList.replace('cookie-hidden','cookie-visible'), 850);
+    } else {
+      cb.remove();
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', () => {
+      localStorage.setItem('cookiesAccepted','1');
+      cb.classList.replace('cookie-visible','cookie-hidden');
+      setTimeout(()=>cb.remove(),600);
+    });
+    document.getElementById('cookie-manage').addEventListener('click', ()=> alert('Cookie manager placeholder — we can wire a consent manager.'));
+  });
+
+  // animate hero in
+  window.addEventListener('load', () => {
+    gsap.from("#hero-main", { y: 40, opacity: 0, duration: 1.3, ease: "power3.out" });
+    gsap.from("#hero-sub", { y: 20, opacity: 0, duration: 1.1, delay: 0.2, ease: "power3.out" });
+    gsap.from("header .mt-10", { opacity: 0, y: 10, delay: 0.6 });
+  });
+
+  /* ============ Enlightenment p5 (interactive) ============
+     This p5 sketch mounts into the #enlight-canvas element.
+     Click to spawn idea nodes. Buttons clear / randomize.
+  */
+  let p5Instance;
+  (function launchP5(){
+    const sketch = (p) => {
+      let nodes = [];
+
+      p.setup = function() {
+        const parent = document.getElementById('enlight-canvas');
+        const cnv = p.createCanvas(parent.clientWidth, parent.clientHeight);
+        cnv.parent('enlight-canvas');
+        p.clear();
+        for (let i=0;i<12;i++) spawn(p.random(p.width), p.random(p.height));
+        // controls
+        document.getElementById('enlight-clear').addEventListener('click', ()=> nodes = []);
+        document.getElementById('enlight-random').addEventListener('click', ()=> {
+          nodes = [];
+          for (let i=0;i<18;i++) spawn(p.random(p.width), p.random(p.height));
+        });
+        window.addEventListener('resize', () => {
+          p.resizeCanvas(parent.clientWidth, parent.clientHeight);
+        });
+
+        function spawn(x,y) {
+          nodes.push({
+            x, y,
+            vx: p.random(-1,1),
+            vy: p.random(-1,1),
+            r: p.random(8,28),
+            color: p.color(p.random([180,260,320,20,140,280]), 80, 80)
+          });
+        }
+      };
+
+      p.draw = function() {
+        p.clear();
+        // simple interactions
+        for (let i=0;i<nodes.length;i++){
+          for (let j=i+1;j<nodes.length;j++){
+            const a=nodes[i], b=nodes[j];
+            const dx=a.x-b.x, dy=a.y-b.y;
+            const d=Math.hypot(dx,dy)||1;
+            if (d < 160) {
+              p.strokeWeight(1);
+              p.stroke(p.lerpColor(a.color, b.color, 0.5, 0.05) || a.color);
+              p.line(a.x,a.y,b.x,b.y);
+            }
+          }
+        }
+        // move and draw
+        for (let n of nodes) {
+          n.x += n.vx; n.y += n.vy;
+          // wrap
+          if (n.x < -40) n.x = p.width + 40;
+          if (n.x > p.width + 40) n.x = -40;
+          if (n.y < -40) n.y = p.height + 40;
+          if (n.y > p.height + 40) n.y = -40;
+        }
+        for (let n of nodes) {
+          const g = p.drawingContext.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+          const c = p.color(n.color);
+          g.addColorStop(0, `rgba(${p.red(c)},${p.green(c)},${p.blue(c)},0.95)`);
+          g.addColorStop(0.7, `rgba(${p.red(c)},${p.green(c)},${p.blue(c)},0.25)`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          p.drawingContext.fillStyle = g;
+          p.noStroke();
+          p.ellipse(n.x,n.y,n.r*2);
+        }
+      };
+
+      p.mousePressed = function() {
+        // spawn cluster around mouse (only if pointer over canvas)
+        if (p.mouseX >=0 && p.mouseX <= p.width && p.mouseY >=0 && p.mouseY <= p.height) {
+          for (let i=0;i<4 + Math.floor(p.random(5)); i++) {
+            nodes.push({
+              x: p.mouseX + p.random(-24,24),
+              y: p.mouseY + p.random(-24,24),
+              vx: p.random(-1,1),
+              vy: p.random(-1,1),
+              r: p.random(6,28),
+              color: p.color(p.random([200,260,320,20,140,280]), 80, 80)
+            });
+          }
+        }
+      };
+    };
+
+    // instantiate p5
+    p5Instance = new p5(sketch);
+  })();
+
+  /* ============ Minimal Firebase Auth wiring (compat) ============
+     To enable:
+     1) Create Firebase project -> Add web app -> copy config and place into initializeFirebase()
+     2) Enable Authentication providers: Google and Email/Password
+     3) Add your domain to Authorized domains in Firebase console
+  */
+  function initializeFirebase() {
+    // REPLACE the object below with your Firebase web app config.
+    // Example:
+    // const firebaseConfig = {
+    //   apiKey: "API_KEY",
+    //   authDomain: "PROJECT_ID.firebaseapp.com",
+    //   projectId: "PROJECT_ID",
+    //   storageBucket: "PROJECT_ID.appspot.com",
+    //   messagingSenderId: "SENDER_ID",
+    //   appId: "APP_ID"
+    // };
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Basic check to avoid initializing with placeholders
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY") {
+      console.warn("Firebase config not provided. Auth disabled until you paste config into initializeFirebase().");
+      return null;
+    }
+    if (!firebase.apps.length) {
+      return firebase.initializeApp(firebaseConfig);
+    } else {
+      return firebase.app();
+    }
+  }
+
+  // Auth UI & logic
+  (function authSetup(){
+    let app = null;
+    let auth = null;
+    try {
+      app = initializeFirebase();
+      if (app) auth = firebase.auth();
+    } catch (err) {
+      console.warn('Firebase init error', err);
+    }
+
+    const authModal = document.getElementById('auth-modal');
+    const googleBtn = document.getElementById('googleSignInBtn');
+    const emailForm = document.getElementById('emailAuthForm');
+    const authStatus = document.getElementById('authStatus');
+    const signOutBtn = document.getElementById('signOutBtn');
+
+    googleBtn.addEventListener('click', async () => {
+      if (!auth) return showStatus('Auth not configured. Add Firebase config.');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await auth.signInWithPopup(provider);
+        showStatus('Signed in');
+        authModal.classList.add('hidden');
+      } catch (err) {
+        showStatus(err.message || 'Google sign-in failed');
+      }
+    });
+
+    emailForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth) return showStatus('Auth not configured. Add Firebase config.');
+      const email = document.getElementById('authEmail').value.trim();
+      const pw = document.getElementById('authPassword').value;
+      try {
+        await auth.signInWithEmailAndPassword(email, pw);
+        showStatus('Signed in');
+        authModal.classList.add('hidden');
+      } catch (err) {
+        if (err.code === 'auth/user-not-found') {
+          try {
+            await auth.createUserWithEmailAndPassword(email, pw);
+            showStatus('Account created and signed in');
+            authModal.classList.add('hidden');
+          } catch (createErr) {
+            showStatus(createErr.message || 'Sign up failed');
+          }
+        } else {
+          showStatus(err.message || 'Sign in failed');
+        }
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      if (!auth) return showStatus('Auth not configured');
+      try {
+        await auth.signOut();
+        showStatus('Signed out');
+      } catch (err) {
+        showStatus('Sign out failed');
+      }
+    });
+
+    function showStatus(msg) {
+      authStatus.textContent = msg;
+    }
+
+    if (auth) {
+      auth.onAuthStateChanged(user => {
+        const loginBtn = document.querySelector('button[onclick^="toggleModal"]') || document.querySelector('button[onclick]');
+        if (user) {
+          const display = user.displayName || user.email.split('@')[0];
+          // replace nav Login button label (best-effort)
+          document.querySelectorAll('button').forEach(b => {
+            if (b.textContent.trim().toLowerCase() === 'login' || b.textContent.trim().toLowerCase() === 'log in') {
+              b.textContent = `Hi, ${display}`;
+            }
+          });
+          showStatus(`Signed in as ${display}`);
+        } else {
+          // no-op
+        }
+      });
+    }
+  })();
+
+  /* ============ Contact Form (mailto fallback) ============ */
+  document.addEventListener('submit', (e) => {
+    if (e.target && e.target.id === 'contactForm') {
+      e.preventDefault();
+      const form = e.target;
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      const subject = encodeURIComponent(`Website: ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      window.location.href = `mailto:hillaryeland@gmail.com?subject=${subject}&body=${body}`;
+    }
+  });
+
+  /* ============ Small accessibility helpers ============ */
+  // smooth anchors
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (ev) => {
+      const href = a.getAttribute('href');
+      if (href.length > 1) {
+        const target = document.querySelector(href);
+        if (target) {
+          ev.preventDefault();
+          target.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+      }
+    });
+  });
+  </script>
+</body>
+</html>
